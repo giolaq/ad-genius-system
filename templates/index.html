@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdGenius — AI Ad Generation Studio</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Cinema Studio Palette */
+            --midnight: #0a0e17;
+            --charcoal: #1a1f2e;
+            --slate: #2a2f3f;
+            --stone: #3a3f4f;
+
+            /* Accent Colors */
+            --gold: #d4a574;
+            --gold-light: #e8c9a0;
+            --gold-dark: #b8895a;
+            --amber: #f4d03f;
+            --burgundy: #8b3a3a;
+            --cream: #f5f1e8;
+            --cream-dim: #d4cfc4;
+
+            /* Semantic Colors */
+            --success: #6ba368;
+            --warning: #e8a658;
+            --error: #c76b6b;
+            --info: #6b9bc7;
+
+            /* Typography */
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+
+            /* Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            --space-2xl: 4rem;
+
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6);
+
+            /* Borders */
+            --border-radius: 8px;
+            --border-radius-lg: 16px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--midnight);
+            color: var(--cream);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Art Deco Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(212, 165, 116, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 58, 58, 0.03) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 100px,
+                    rgba(212, 165, 116, 0.01) 100px,
+                    rgba(212, 165, 116, 0.01) 101px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Geometric Pattern Overlay */
+        .deco-pattern {
+            position: fixed;
+            top: 0;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background:
+                linear-gradient(135deg, transparent 30%, rgba(212, 165, 116, 0.02) 30%, rgba(212, 165, 116, 0.02) 50%, transparent 50%);
+            transform: rotate(15deg);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            animation: fadeInPattern 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeInPattern {
+            to { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--space-lg);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: var(--space-xl) 0 var(--space-2xl);
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+            margin-bottom: var(--space-2xl);
+            position: relative;
+            opacity: 0;
+            animation: slideInDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+            letter-spacing: 0.02em;
+        }
+
+        .tagline {
+            font-size: 1.125rem;
+            color: var(--cream-dim);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: var(--space-lg);
+        }
+
+        .status-badges {
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--charcoal);
+            border: 1px solid var(--stone);
+            border-radius: 100px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all var(--transition-base);
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--warning);
+        }
+
+        .badge.ready::before {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .badge.error::before {
+            background: var(--error);
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-2xl);
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Styling */
+        .panel {
+            background: linear-gradient(135deg, var(--charcoal) 0%, rgba(26, 31, 46, 0.8) 100%);
+            border: 1px solid rgba(212, 165, 116, 0.2);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.5;
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .panel-header {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(212, 165, 116, 0.15);
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            margin-bottom: var(--space-xs);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            color: var(--cream);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: all var(--transition-base);
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: var(--font-body);
+        }
+
+        /* Sample Buttons */
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .sample-btn {
+            padding: 0.875rem 1rem;
+            background: linear-gradient(135deg, var(--slate) 0%, var(--charcoal) 100%);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            color: var(--cream);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sample-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.1), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .sample-btn:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .sample-btn:hover::before {
+            left: 100%;
+        }
+
+        .sample-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+            border: none;
+            border-radius: var(--border-radius);
+            color: var(--midnight);
+            font-family: var(--font-body);
+            font-size: 1.125rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: 0 4px 16px rgba(212, 165, 116, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(212, 165, 116, 0.5);
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--gold);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            text-transform: none;
+            color: var(--cream);
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .helper-text {
+            font-size: 0.875rem;
+            color: var(--cream-dim);
+            margin-top: var(--space-xs);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            margin-top: var(--space-xl);
+            padding: var(--space-md);
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+        }
+
+        .status-text {
+            font-size: 0.875rem;
+            color: var(--cream-dim);
+            margin-bottom: var(--space-sm);
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--slate);
+            border-radius: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border-radius: 100px;
+            transition: width var(--transition-base);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Console */
+        .console {
+            margin-top: var(--space-xl);
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md);
+            background: var(--charcoal);
+            border-bottom: 1px solid var(--stone);
+        }
+
+        .console-title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gold-light);
+        }
+
+        .console-clear {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            color: var(--cream-dim);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .console-clear:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .console-body {
+            padding: var(--space-md);
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.8;
+        }
+
+        .console-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .console-body::-webkit-scrollbar-track {
+            background: var(--midnight);
+        }
+
+        .console-body::-webkit-scrollbar-thumb {
+            background: var(--stone);
+            border-radius: 4px;
+        }
+
+        .console-body::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
+        }
+
+        .console-log {
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            animation: logSlideIn 0.3s ease-out forwards;
+        }
+
+        @keyframes logSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .console-log-time {
+            color: var(--cream-dim);
+            flex-shrink: 0;
+        }
+
+        .console-log-message {
+            color: var(--cream);
+        }
+
+        .console-log.info .console-log-message { color: var(--info); }
+        .console-log.success .console-log-message { color: var(--success); }
+        .console-log.warning .console-log-message { color: var(--warning); }
+        .console-log.error .console-log-message { color: var(--error); }
+
+        /* Movie Preview Grid */
+        .movie-grid {
+            display: grid;
+            gap: var(--space-md);
+            max-height: 500px;
+            overflow-y: auto;
+            padding: var(--space-sm);
+        }
+
+        .movie-card {
+            display: flex;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            border-color: var(--gold);
+            transform: translateX(4px);
+        }
+
+        .movie-card.selected {
+            border-color: var(--gold);
+            background: rgba(212, 165, 116, 0.05);
+        }
+
+        .movie-poster {
+            width: 120px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            background: var(--slate);
+        }
+
+        .movie-info {
+            flex: 1;
+        }
+
+        .movie-title {
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 0.25rem;
+        }
+
+        .movie-meta {
+            font-size: 0.875rem;
+            color: var(--cream-dim);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .result-card {
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            padding: var(--space-lg);
+            opacity: 0;
+            animation: cardFadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid rgba(212, 165, 116, 0.15);
+        }
+
+        .result-icon {
+            font-size: 1.5rem;
+        }
+
+        .result-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .result-content {
+            color: var(--cream);
+            font-size: 0.9375rem;
+            line-height: 1.7;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-2xl) var(--space-lg);
+            color: var(--cream-dim);
+        }
+
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-lg);
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--gold-light);
+            margin-bottom: var(--space-sm);
+        }
+
+        /* Video Gallery */
+        .video-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .video-card {
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: var(--slate);
+        }
+
+        .video-info {
+            padding: var(--space-md);
+        }
+
+        .video-title {
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: var(--space-xs);
+        }
+
+        .video-meta {
+            font-size: 0.875rem;
+            color: var(--cream-dim);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: var(--space-lg);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 1200px;
+            width: 100%;
+            background: var(--charcoal);
+            border: 1px solid var(--gold);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-2xl);
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: var(--space-md);
+            right: var(--space-md);
+            width: 40px;
+            height: 40px;
+            background: var(--midnight);
+            border: 1px solid var(--stone);
+            border-radius: 50%;
+            color: var(--cream);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-base);
+            z-index: 1;
+        }
+
+        .modal-close:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: rotate(90deg);
+        }
+
+        .modal-video {
+            width: 100%;
+            max-height: 80vh;
+            border-radius: var(--border-radius);
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus Visible */
+        *:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-md);
+            }
+
+            header {
+                padding: var(--space-lg) 0 var(--space-xl);
+                margin-bottom: var(--space-xl);
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .tagline {
+                font-size: 0.875rem;
+            }
+
+            .panel {
+                padding: var(--space-lg);
+            }
+
+            .panel-header {
+                font-size: 1.5rem;
+            }
+
+            .sample-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .movie-card {
+                flex-direction: column;
+            }
+
+            .movie-poster {
+                width: 100%;
+                height: 180px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body::before,
+            .deco-pattern,
+            .status-badges,
+            .sample-grid,
+            .btn-primary,
+            .console {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="deco-pattern" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header role="banner">
+            <h1 class="logo">AdGenius</h1>
+            <p class="tagline">AI-Powered Video Ad Production Studio</p>
+
+            <div class="status-badges" role="status" aria-live="polite">
+                <span id="awsStatus" class="badge" aria-label="AWS Configuration Status">
+                    <span class="sr-only">AWS:</span> Checking...
+                </span>
+                <span id="videoStatus" class="badge" aria-label="Video API Status">
+                    <span class="sr-only">Video API:</span> Checking...
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+            <!-- Configuration Panel -->
+            <section class="panel" aria-labelledby="config-heading">
+                <h2 id="config-heading" class="panel-header">Configuration</h2>
+
+                <!-- Sample Presets -->
+                <div class="sample-grid">
+                    <button type="button" class="sample-btn" onclick="loadSample(1)" aria-label="Load Cat Comedy Sample">
+                        🐱 Cat Comedy
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample(2)" aria-label="Load Trend Chaser Sample">
+                        🔥 Trend Chaser
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample(3)" aria-label="Load Genre Hopper Sample">
+                        🎭 Genre Hopper
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample(4)" aria-label="Load Rating Snob Sample">
+                        ⭐ Rating Snob
+                    </button>
+                </div>
+
+                <div style="margin-bottom: var(--space-lg);">
+                    <button type="button" class="btn-primary" onclick="loadRandomFromFeed()"
+                            style="background: linear-gradient(135deg, var(--burgundy) 0%, #a04848 100%);"
+                            aria-label="Load Random Movies from Catalog">
+                        🎬 Load Random from Catalog
+                    </button>
+                </div>
+
+                <!-- Generation Form -->
+                <form id="adGenerationForm" onsubmit="generateAds(event)">
+                    <div class="form-group">
+                        <label for="userId">User ID</label>
+                        <input type="text" id="userId" value="user_001" required
+                               aria-required="true" aria-describedby="userId-help">
+                        <p id="userId-help" class="helper-text">Unique identifier for viewer profile</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="viewingHistory">Viewing History</label>
+                        <textarea id="viewingHistory" style="display: none;" required
+                                  aria-required="true"></textarea>
+                        <div id="moviePreviewGrid" class="movie-grid" role="list">
+                            <!-- Movie cards will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mode">Orchestration Mode</label>
+                        <select id="mode" aria-describedby="mode-help">
+                            <option value="swarm">Swarm — Autonomous Agent Collaboration</option>
+                            <option value="graph">Graph — Structured Pipeline</option>
+                        </select>
+                        <p id="mode-help" class="helper-text">Choose how AI agents collaborate</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="enableVideo" aria-describedby="video-help">
+                            <label for="enableVideo">Enable Video Generation</label>
+                        </div>
+                        <p id="video-help" class="helper-text">Requires WAVESPEED_API_KEY configuration</p>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="generateBtn">
+                        🎬 Generate Campaign
+                    </button>
+                </form>
+
+                <!-- Status Bar -->
+                <div class="status-bar" role="status" aria-live="polite">
+                    <div class="status-text" id="statusText">Ready to generate</div>
+                    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <!-- Console Logs -->
+                <div class="console" aria-labelledby="console-heading">
+                    <div class="console-header">
+                        <h3 id="console-heading" class="console-title">Production Console</h3>
+                        <button type="button" class="console-clear" onclick="clearConsole()"
+                                aria-label="Clear Console">Clear</button>
+                    </div>
+                    <div class="console-body" id="consoleBody" role="log" aria-live="polite" aria-atomic="false">
+                        <!-- Console logs will appear here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Panel -->
+            <section class="panel" aria-labelledby="results-heading">
+                <h2 id="results-heading" class="panel-header">Campaign Results</h2>
+
+                <!-- Agent Execution Timeline -->
+                <div id="agentTimelineSection" style="display: none; margin-bottom: var(--space-xl);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); cursor: pointer;" onclick="toggleAgentTimeline()">
+                        <h3 style="font-family: var(--font-display); font-size: 1.5rem; color: var(--gold-light);">
+                            🤖 Agent Execution Timeline
+                        </h3>
+                        <span id="timelineToggleIcon" style="font-size: 1.5rem; color: var(--gold); transition: transform var(--transition-base);">▼</span>
+                    </div>
+                    <div id="agentTimelineContainer" style="display: block; padding: var(--space-md); background: var(--midnight); border: 1px solid var(--stone); border-radius: var(--border-radius); max-height: 500px; overflow-y: auto;">
+                        <!-- Agent steps will be inserted here -->
+                    </div>
+                </div>
+
+                <div id="resultsContainer">
+                    <div class="empty-state">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                        <h3>No Campaign Yet</h3>
+                        <p>Configure your settings and generate a campaign to see AI-crafted results</p>
+                    </div>
+                </div>
+
+                <!-- Video Gallery -->
+                <div id="videoGallerySection" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); padding-top: var(--space-xl); border-top: 1px solid rgba(212, 165, 116, 0.15);">
+                        <h3 style="font-family: var(--font-display); font-size: 1.75rem; color: var(--gold-light);">
+                            Generated Videos
+                        </h3>
+                        <button type="button" onclick="refreshVideoGallery()"
+                                style="padding: 0.75rem 1.5rem; background: var(--charcoal); border: 1px solid var(--stone); border-radius: var(--border-radius); color: var(--cream); cursor: pointer; font-weight: 600; transition: all var(--transition-base);"
+                                onmouseover="this.style.borderColor='var(--gold)'"
+                                onmouseout="this.style.borderColor='var(--stone)'"
+                                aria-label="Refresh Video Gallery">
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="videoGalleryContainer" class="video-gallery"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Video Preview Modal -->
+    <div id="videoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close Modal">×</button>
+            <h2 id="modal-title" class="sr-only">Video Preview</h2>
+            <video id="modalVideo" class="modal-video" controls aria-label="Preview Video">
+                <source id="modalVideoSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        let currentJobId = null;
+        let eventSource = null;
+        let selectedMovies = [];
+
+        // Sample data presets
+        const samples = {
+            1: {
+                userId: 'cat_comedy_fan_001',
+                history: ['The Purr-fect Presentation', 'Stapler Standoff', 'The Coffee Cup Conspiracy']
+            },
+            2: {
+                userId: 'trend_follower_002',
+                history: ['The Infinite Inbox', 'Parking Perfection', 'The Long Hallway']
+            },
+            3: {
+                userId: 'genre_hopper_003',
+                history: ['Galactic Merger', 'The Spreadsheet Chronicles', 'Office Survivor']
+            },
+            4: {
+                userId: 'rating_snob_004',
+                history: ['The Art of the Memo', 'Corporate Ladder', 'Desk Job Dynasty']
+            }
+        };
+
+        // Check configuration on load
+        window.addEventListener('load', async () => {
+            try {
+                const config = await fetch('/api/config').then(r => r.json());
+
+                const awsStatus = document.getElementById('awsStatus');
+                awsStatus.textContent = config.aws_configured ? 'AWS Ready' : 'AWS Not Configured';
+                awsStatus.className = config.aws_configured ? 'badge ready' : 'badge error';
+
+                const videoStatus = document.getElementById('videoStatus');
+                videoStatus.textContent = config.wavespeed_api_configured ? 'Video API Ready' : 'Video API Disabled';
+                videoStatus.className = config.wavespeed_api_configured ? 'badge ready' : 'badge';
+            } catch (error) {
+                console.error('Failed to load configuration:', error);
+            }
+        });
+
+        // Load sample preset
+        function loadSample(num) {
+            const sample = samples[num];
+            document.getElementById('userId').value = sample.userId;
+            document.getElementById('viewingHistory').value = sample.history.join('\n');
+
+            selectedMovies = [];
+            document.getElementById('moviePreviewGrid').innerHTML = '';
+
+            addConsoleLog('info', `Loaded sample: ${sample.userId}`);
+        }
+
+        // Load random movies from catalog
+        async function loadRandomFromFeed() {
+            try {
+                addConsoleLog('info', 'Fetching random movies from catalog...');
+
+                const response = await fetch('/api/catalog/random?count=5');
+                const data = await response.json();
+
+                if (data.error) {
+                    addConsoleLog('error', 'Error loading movies: ' + data.error);
+                    return;
+                }
+
+                selectedMovies = data.items;
+                renderMoviePreview();
+
+                const titles = selectedMovies.map(m => m.title);
+                document.getElementById('viewingHistory').value = titles.join('\n');
+
+                addConsoleLog('success', `Loaded ${selectedMovies.length} movies from catalog`);
+            } catch (error) {
+                addConsoleLog('error', 'Failed to load random movies: ' + error.message);
+            }
+        }
+
+        // Render movie preview cards
+        function renderMoviePreview() {
+            const grid = document.getElementById('moviePreviewGrid');
+            grid.innerHTML = '';
+
+            selectedMovies.forEach((movie, index) => {
+                const card = document.createElement('div');
+                card.className = 'movie-card selected';
+                card.role = 'listitem';
+                card.setAttribute('aria-label', `Selected movie: ${movie.title}`);
+
+                const posterUrl = movie.images?.poster_16x9 || '';
+
+                card.innerHTML = `
+                    ${posterUrl ? `<img src="${posterUrl}" alt="${movie.title} poster" class="movie-poster" loading="lazy">` : '<div class="movie-poster"></div>'}
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-meta">
+                            ${movie.genre || 'Unknown'} • ${movie.category || 'Uncategorized'}
+                            ${movie.rating ? ` • ★ ${movie.rating}` : ''}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Generate ads
+        async function generateAds(event) {
+            event.preventDefault();
+
+            const userId = document.getElementById('userId').value;
+            const viewingHistory = document.getElementById('viewingHistory').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(s => s);
+            const mode = document.getElementById('mode').value;
+            const enableVideo = document.getElementById('enableVideo').checked;
+
+            if (viewingHistory.length === 0) {
+                addConsoleLog('error', 'Please add viewing history');
+                return;
+            }
+
+            // Disable button
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+
+            // Clear previous results
+            document.getElementById('resultsContainer').innerHTML = '<div class="empty-state"><h3>Generating campaign...</h3><p>AI agents are collaborating to create your personalized ads</p></div>';
+
+            // Clear agent timeline
+            document.getElementById('agentTimelineContainer').innerHTML = '';
+            document.getElementById('agentTimelineSection').style.display = 'none';
+
+            clearConsole();
+            addConsoleLog('info', '🎬 Starting ad generation pipeline');
+            addConsoleLog('info', `User ID: ${userId}`);
+            addConsoleLog('info', `Mode: ${mode}`);
+            addConsoleLog('info', `Viewing history: ${viewingHistory.length} items`);
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        viewing_history: viewingHistory,
+                        mode: mode,
+                        enable_video_generation: enableVideo
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                currentJobId = data.job_id;
+                addConsoleLog('success', `Job created: ${currentJobId}`);
+
+                // Start streaming updates
+                streamJobUpdates(currentJobId);
+
+            } catch (error) {
+                addConsoleLog('error', 'Generation failed: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = '🎬 Generate Campaign';
+            }
+        }
+
+        // Stream job updates via SSE
+        function streamJobUpdates(jobId) {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            eventSource = new EventSource(`/api/job/${jobId}/stream`);
+
+            eventSource.onmessage = (event) => {
+                const update = JSON.parse(event.data);
+
+                if (update.type === 'status') {
+                    updateStatus(update.status, update.progress);
+
+                    if (update.status === 'completed') {
+                        loadJobResults(jobId);
+                        eventSource.close();
+                    } else if (update.status === 'failed') {
+                        addConsoleLog('error', 'Job failed');
+                        eventSource.close();
+                        document.getElementById('generateBtn').disabled = false;
+                        document.getElementById('generateBtn').textContent = '🎬 Generate Campaign';
+                    }
+                } else if (update.type === 'log') {
+                    addConsoleLog(update.log.level, update.log.message);
+
+                    // Check if this is a video generation completion log
+                    if (update.log.message && update.log.message.includes('Video saved to:')) {
+                        // Trigger video gallery refresh after a short delay
+                        setTimeout(() => {
+                            refreshVideoGallery();
+                        }, 2000);
+                    }
+                } else if (update.type === 'agent_step') {
+                    handleAgentStep(update.step);
+                }
+            };
+
+            eventSource.onerror = () => {
+                addConsoleLog('warning', 'Stream connection lost, retrying...');
+                eventSource.close();
+            };
+        }
+
+        // Update status bar
+        function updateStatus(status, progress) {
+            const statusText = document.getElementById('statusText');
+            const progressFill = document.getElementById('progressFill');
+            const progressBar = progressFill.parentElement;
+
+            statusText.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+            progressFill.style.width = progress + '%';
+            progressBar.setAttribute('aria-valuenow', progress);
+        }
+
+        // Handle agent step updates
+        function handleAgentStep(step) {
+            addConsoleLog('info', `Agent: ${step.agent}`);
+            if (step.reasoning) {
+                addConsoleLog('info', step.reasoning.substring(0, 200) + '...');
+            }
+
+            // Add to timeline
+            addAgentStepToTimeline(step);
+        }
+
+        // Add agent step to timeline
+        function addAgentStepToTimeline(step) {
+            const timelineSection = document.getElementById('agentTimelineSection');
+            const timelineContainer = document.getElementById('agentTimelineContainer');
+
+            // Show timeline section if hidden
+            if (timelineSection.style.display === 'none') {
+                timelineSection.style.display = 'block';
+            }
+
+            // Create agent step card
+            const stepCard = document.createElement('div');
+            stepCard.style.cssText = 'margin-bottom: var(--space-md); padding: var(--space-md); background: var(--charcoal); border: 1px solid var(--stone); border-radius: var(--border-radius); opacity: 0; animation: cardFadeIn 0.5s ease-out forwards;';
+
+            const statusIcon = step.status === 'completed' ? '✅' : step.status === 'failed' ? '❌' : '⏳';
+            const statusColor = step.status === 'completed' ? 'var(--success)' : step.status === 'failed' ? 'var(--error)' : 'var(--warning)';
+
+            stepCard.innerHTML = `
+                <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                    <span style="font-size: 1.25rem;">${statusIcon}</span>
+                    <h4 style="font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; color: ${statusColor}; margin: 0;">
+                        ${step.agent}
+                    </h4>
+                </div>
+                <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.875rem; color: var(--cream-dim); margin: 0; line-height: 1.6;">${step.reasoning || 'Processing...'}</pre>
+            `;
+
+            timelineContainer.appendChild(stepCard);
+            timelineContainer.scrollTop = timelineContainer.scrollHeight;
+        }
+
+        // Toggle agent timeline visibility
+        function toggleAgentTimeline() {
+            const container = document.getElementById('agentTimelineContainer');
+            const icon = document.getElementById('timelineToggleIcon');
+
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                icon.style.transform = 'rotate(0deg)';
+                icon.textContent = '▼';
+            } else {
+                container.style.display = 'none';
+                icon.style.transform = 'rotate(-90deg)';
+                icon.textContent = '▶';
+            }
+        }
+
+        // Load job results
+        async function loadJobResults(jobId) {
+            try {
+                const response = await fetch(`/api/job/${jobId}`);
+                const job = await response.json();
+
+                if (job.results) {
+                    renderResults(job.results);
+
+                    // Load agent steps if available
+                    if (job.results.agent_steps && job.results.agent_steps.length > 0) {
+                        // Clear existing timeline
+                        const timelineContainer = document.getElementById('agentTimelineContainer');
+                        timelineContainer.innerHTML = '';
+
+                        // Add all steps
+                        job.results.agent_steps.forEach(step => {
+                            addAgentStepToTimeline(step);
+                        });
+                    }
+                }
+
+                addConsoleLog('success', '✓ Generation complete!');
+
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('generateBtn').textContent = '🎬 Generate Campaign';
+
+                // Refresh video gallery if videos were generated
+                if (job.config?.enable_video_generation) {
+                    // Small delay to ensure file is written
+                    setTimeout(() => {
+                        refreshVideoGallery();
+                        // Check if videos were actually generated
+                        if (job.results?.videos && job.results.videos.length > 0) {
+                            addConsoleLog('success', '🎥 Video is ready! Check the Generated Videos section below.');
+                        }
+                    }, 1000);
+                }
+            } catch (error) {
+                addConsoleLog('error', 'Failed to load results: ' + error.message);
+            }
+        }
+
+        // Render results
+        function renderResults(results) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+
+            const grid = document.createElement('div');
+            grid.className = 'results-grid';
+
+            // Viewer Persona
+            if (results.persona || results.insights) {
+                const card = createResultCard('🎭', 'Viewer Profile',
+                    JSON.stringify(results.persona || results.insights, null, 2));
+                grid.appendChild(card);
+            }
+
+            // Recommendations
+            if (results.recommendations) {
+                const card = createResultCard('🎯', 'Content Recommendations',
+                    JSON.stringify(results.recommendations, null, 2));
+                grid.appendChild(card);
+            }
+
+            // Ad Concepts
+            if (results.ad_concepts) {
+                const card = createResultCard('💡', 'Creative Concepts',
+                    JSON.stringify(results.ad_concepts, null, 2));
+                grid.appendChild(card);
+            }
+
+            // Video Prompts
+            if (results.prompts) {
+                const card = createResultCard('🎬', 'Video Prompts',
+                    JSON.stringify(results.prompts, null, 2));
+                grid.appendChild(card);
+            }
+
+            container.appendChild(grid);
+        }
+
+        // Create result card
+        function createResultCard(icon, title, content) {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <div class="result-card-header">
+                    <span class="result-icon" aria-hidden="true">${icon}</span>
+                    <h3 class="result-title">${title}</h3>
+                </div>
+                <pre class="result-content" style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.875rem;">${content}</pre>
+            `;
+            return card;
+        }
+
+        // Console logging
+        function addConsoleLog(level, message) {
+            const consoleBody = document.getElementById('consoleBody');
+            const log = document.createElement('div');
+            log.className = `console-log ${level}`;
+
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+            log.innerHTML = `
+                <span class="console-log-time">${time}</span>
+                <span class="console-log-message">${message}</span>
+            `;
+
+            consoleBody.appendChild(log);
+            consoleBody.scrollTop = consoleBody.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('consoleBody').innerHTML = '';
+        }
+
+        // Video gallery
+        async function refreshVideoGallery() {
+            try {
+                const response = await fetch('/api/videos');
+                const data = await response.json();
+
+                if (data.videos && data.videos.length > 0) {
+                    document.getElementById('videoGallerySection').style.display = 'block';
+                    renderVideoGallery(data.videos);
+                }
+            } catch (error) {
+                console.error('Failed to load videos:', error);
+            }
+        }
+
+        function renderVideoGallery(videos) {
+            const container = document.getElementById('videoGalleryContainer');
+            container.innerHTML = '';
+
+            videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.onclick = () => openVideoModal(video.url);
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', `Play video: ${video.filename}`);
+
+                card.innerHTML = `
+                    <video class="video-thumbnail" src="${video.url}" muted></video>
+                    <div class="video-info">
+                        <div class="video-title">${video.filename}</div>
+                        <div class="video-meta">
+                            ${new Date(video.created).toLocaleDateString()} • ${(video.size / 1024 / 1024).toFixed(2)} MB
+                        </div>
+                    </div>
+                `;
+
+                // Keyboard support
+                card.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openVideoModal(video.url);
+                    }
+                };
+
+                container.appendChild(card);
+            });
+        }
+
+        // Modal functions
+        function openVideoModal(videoUrl) {
+            const modal = document.getElementById('videoModal');
+            const video = document.getElementById('modalVideo');
+            const source = document.getElementById('modalVideoSource');
+
+            source.src = videoUrl;
+            video.load();
+            modal.classList.add('active');
+
+            // Trap focus in modal
+            modal.focus();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('videoModal');
+            const video = document.getElementById('modalVideo');
+
+            video.pause();
+            modal.classList.remove('active');
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Close modal on background click
+        document.getElementById('videoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'videoModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

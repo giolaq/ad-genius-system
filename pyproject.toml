@@ -1,0 +1,24 @@
+[project]
+name = "ad-genius-system"
+version = "1.0.0"
+description = "Multi-agent system that creates personalized video advertisements using AI collaboration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "strands-agents>=1.0.0",
+    "boto3>=1.34.0",
+    "requests>=2.31.0",
+    "python-dateutil>=2.8.2",
+]
+
+[project.optional-dependencies]
+web = [
+    "anthropic>=0.18.0",
+    "Flask>=3.0.0",
+    "flask-cors>=4.0.0",
+    "gunicorn>=21.2.0",
+]
+mock = [
+    "Flask>=3.0.0",
+    "flask-cors>=4.0.0",
+]
